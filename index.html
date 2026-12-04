@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>제갈세가 지리지</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#c4c7c9;
+  --paper:#e6e7e4;
+  --ink:#191c21;
+  --mute:#525b66;
+  --red:#992b2b;
+  --gold:#9e7d34;
+  --tint:rgba(153,43,43,.12);
+  --roof:#4a5866;
+  --roofl:#333e4a;
+  --road:#c9c7bd;
+  --water:#6d8f9c;
+  --mtn:#505c69;
+  --stone:#d2d4cf;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px)
+}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#101216;
+    --paper:#1b1e24;
+    --ink:#e4e6eb;
+    --mute:#909aa6;
+    --red:#d45555;
+    --gold:#c49f4b;
+    --tint:rgba(212,85,85,.16);
+    --roof:#313d4a;
+    --roofl:#222b36;
+    --road:#313338;
+    --water:#27424d;
+    --mtn:#343f4a;
+    --stone:#252930
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#101216;
+  --paper:#1b1e24;
+  --ink:#e4e6eb;
+  --mute:#909aa6;
+  --red:#d45555;
+  --gold:#c49f4b;
+  --tint:rgba(212,85,85,.16);
+  --roof:#313d4a;
+  --roofl:#222b36;
+  --road:#313338;
+  --water:#27424d;
+  --mtn:#343f4a;
+  --stone:#252930
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Noto Serif KR','Batang',serif;line-height:1.6}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:14px 22px}
+#title{font:900 30px 'Noto Serif KR',serif;background:none;border:0;color:var(--ink);letter-spacing:.25em;min-width:0;flex:1 1 240px;border-bottom:1px dashed transparent}
+#title:focus{outline:none;border-bottom-color:var(--mute)}
+.tools{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+#syncBadge{font-size:12px;color:var(--mute);border:1px solid var(--mute);padding:4px 8px;background:var(--paper)}
+#syncBadge.ok{color:#1d6b3c;border-color:#1d6b3c}
+#syncBadge.err{color:var(--red);border-color:var(--red)}
+button{font:500 14px 'Noto Serif KR',serif;color:var(--ink);background:var(--paper);border:1.5px solid var(--ink);padding:5px 12px;cursor:pointer}
+button:hover{background:var(--tint)}button.on{background:var(--red);color:#fff;border-color:var(--red)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--red);outline-offset:1px}
+main{display:flex;flex-wrap:wrap;gap:18px;padding:4px 22px 22px}
+.mapwrap{flex:1 1 600px;min-width:0;background:var(--paper);border-top:14px solid var(--gold);border-bottom:14px solid var(--gold);outline:2px solid var(--ink);outline-offset:0;box-shadow:inset 0 0 60px rgba(60,50,30,.25)}
+svg{display:block;width:100%;height:auto;touch-action:none;user-select:none}
+.b{stroke:var(--ink);stroke-width:2.5;fill:var(--paper);transition:stroke .15s}
+.rf{fill:none;stroke:var(--ink);stroke-width:1.2;opacity:.55;pointer-events:none}
+g.bg:hover .b{stroke:var(--red)}
+g.sel .b{stroke:var(--red);stroke-width:4}
+.h{fill:var(--red);cursor:nwse-resize}
+.pl{display:inline-block;max-width:94%;background:var(--paper);border:1.5px solid var(--red);padding:2px 7px;border-radius:2px}
+.bn{font-weight:900;font-size:15px;line-height:1.25;word-break:keep-all;letter-spacing:.06em}
+.bp{font-size:11.5px;color:var(--mute);line-height:1.3;word-break:keep-all}
+.lb{font:900 13px 'Noto Serif KR',serif;fill:var(--ink);text-anchor:middle;letter-spacing:.3em}
+aside{flex:0 1 300px;min-width:260px;background:var(--paper);border:2px solid var(--ink);padding:16px;align-self:flex-start}
+aside h2{margin:0 0 10px;font-size:17px}
+label{display:block;font-size:13px;color:var(--mute);margin-top:10px}
+input[type=text],textarea,select{width:100%;font:15px 'Noto Serif KR',serif;color:var(--ink);background:transparent;border:1.5px solid var(--mute);padding:6px 8px;margin-top:3px}
+select option{background:var(--paper)}
+textarea{min-height:140px;resize:vertical}
+.hint{font-size:13px;color:var(--mute);margin:0 0 8px}
+#tip{position:fixed;z-index:9;max-width:280px;background:var(--ink);color:var(--paper);padding:9px 12px;font-size:13.5px;white-space:pre-wrap;pointer-events:none;display:none;border-left:4px solid var(--red)}
+#tip b{display:block;margin-bottom:3px}
+.del{margin-top:14px;color:var(--red);border-color:var(--red)}
+</style></head><body>
+<header>
+<input id="title" aria-label="지도 제목">
+<div class="tools">
+<span id="syncBadge">로컬 저장</span>
+<button id="bEdit">지도 편집</button><button id="bAddB">건물 추가</button>
+<button id="bExp">내보내기</button><button id="bImp">불러오기</button>
+</div></header>
+<main>
+<div class="mapwrap"><svg id="map" viewBox="0 0 1000 700" role="img" aria-label="제갈세가 무협풍 지도"></svg></div>
+<aside id="panel"></aside>
+</main>
+<div id="tip"></div>
+<input type="file" id="file" accept="application/json" hidden>
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
+import { getDatabase, ref, onValue, set } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js';
+
+const DB_URL = 'https://namgungmap-default-rtdb.asia-southeast1.firebasedatabase.app/';
+const DB_PATH = 'xiangyang_zhuge_map';
+
+const KEY = 'wuxia-zhuge-map-v1';
+const B = (id,k,x,y,w,h,name,people,memo) => ({id,k,x,y,w,h,name,people,memo});
+const DEF = {
+  "title": "제갈세가 지리지",
+  "items": [
+    {
+      "id": "z1",
+      "k": "y",
+      "x": 350,
+      "y": 485,
+      "w": 300,
+      "h": 105,
+      "name": "팔진연무장",
+      "people": "직계·방계 제자",
+      "memo": "바닥에 팔괘와 방위 석판이 새겨진 연무장. 진법의 변화에 맞춰 보법과 검진(劍陣)을 합練하는 곳."
+    },
+    {
+      "id": "z2",
+      "k": "h",
+      "x": 405,
+      "y": 330,
+      "w": 190,
+      "h": 90,
+      "name": "와룡전",
+      "people": "가주",
+      "memo": "제갈세가의 본전. 군사의 지략과 학자의 기품이 서린 전각으로, 가주가 집무를 보고 천하의 소식을 접한다."
+    },
+    {
+      "id": "z3",
+      "k": "h",
+      "x": 430,
+      "y": 205,
+      "w": 140,
+      "h": 75,
+      "name": "초려원",
+      "people": "가주 · 직계 가족",
+      "memo": "선조의 고사를 기려 소박하면서도 기품 있게 지은 가주의 처소. 대나무와 소나무가 둘러싸고 있다."
+    },
+    {
+      "id": "z4",
+      "k": "y",
+      "x": 450,
+      "y": 140,
+      "w": 100,
+      "h": 50,
+      "name": "죽림정사",
+      "people": "",
+      "memo": "후원의 고요한 대나무 정원. 바둑을 두거나 홀로 사색하며 계책을 가다듬는 공간."
+    },
+    {
+      "id": "z5",
+      "k": "h",
+      "x": 265,
+      "y": 210,
+      "w": 135,
+      "h": 80,
+      "name": "기린각",
+      "people": "소가가 · 직계 자제",
+      "memo": "직계 자제들이 병법, 역학, 진법과 무공을 함께 수학하는 독립 원락."
+    },
+    {
+      "id": "z6",
+      "k": "h",
+      "x": 265,
+      "y": 335,
+      "w": 110,
+      "h": 75,
+      "name": "장로원",
+      "people": "원로 학사·고수",
+      "memo": "진법과 기문둔갑의 대가인 원로들이 머무는 곳. 가문의 중요한 결단마다 지혜를 보탠다."
+    },
+    {
+      "id": "z7",
+      "k": "h",
+      "x": 625,
+      "y": 335,
+      "w": 115,
+      "h": 75,
+      "name": "천기당",
+      "people": "가주 · 장로 · 군사",
+      "memo": "천하 정세와 정보망의 보고를 취합하고 계책을 수립하는 전략 회의당."
+    },
+    {
+      "id": "z8",
+      "k": "h",
+      "x": 855,
+      "y": 150,
+      "w": 85,
+      "h": 55,
+      "name": "무후사",
+      "people": "",
+      "memo": "선조와 역대 가주의 위패를 모신 사당. 엄숙한 제례와 함께 가문의 대의를 되새기는 곳."
+    },
+    {
+      "id": "z9",
+      "k": "h",
+      "x": 75,
+      "y": 165,
+      "w": 145,
+      "h": 115,
+      "name": "만권서루",
+      "people": "직계 · 서사관",
+      "memo": "병서, 지리지, 역학서와 무공 비급을 망라한 거대한 장서각. 상층은 직계만 출입할 수 있다."
+    },
+    {
+      "id": "z10",
+      "k": "h",
+      "x": 75,
+      "y": 315,
+      "w": 145,
+      "h": 110,
+      "name": "청송원",
+      "people": "방계 · 문하 제자",
+      "memo": "문하생과 방계 제자들이 기거하며 경전과 무예를 익히는 학사 겸 숙소."
+    },
+    {
+      "id": "z11",
+      "k": "h",
+      "x": 80,
+      "y": 475,
+      "w": 120,
+      "h": 95,
+      "name": "기율당",
+      "people": "",
+      "memo": "가문의 규율과 기밀 유지를 감독하고 위반자를 심문하는 집법 전각."
+    },
+    {
+      "id": "z12",
+      "k": "h",
+      "x": 720,
+      "y": 475,
+      "w": 145,
+      "h": 100,
+      "name": "사방관",
+      "people": "외사 · 정보 담당",
+      "memo": "각지의 사신과 전령, 상단이 드나드는 대외 창구 겸 객사. 강호의 소식이 가장 먼저 모인다."
+    },
+    {
+      "id": "z13",
+      "k": "h",
+      "x": 775,
+      "y": 295,
+      "w": 135,
+      "h": 105,
+      "name": "목우공방",
+      "people": "기관사 · 장인",
+      "memo": "기관장치, 목우유마의 원리를 응용한 기구와 암기·방어 설비를 연구·제작하는 비밀 공방."
+    },
+    {
+      "id": "z14",
+      "k": "h",
+      "x": 620,
+      "y": 210,
+      "w": 125,
+      "h": 70,
+      "name": "관성대",
+      "people": "천문관 · 직계",
+      "memo": "높은 누각 위에서 천문과 기상을 관측하며 길흉과 계절의 변화를 읽는 전각."
+    },
+    {
+      "id": "z15",
+      "k": "c",
+      "x": 80,
+      "y": 50,
+      "w": 120,
+      "h": 58,
+      "name": "팔괘석굴",
+      "people": "",
+      "memo": "기문진법으로 입구가 감춰진 뒷산의 석실. 전대 고수들이 폐관하며 절학을 연구한다."
+    },
+    {
+      "id": "z16",
+      "k": "h",
+      "x": 730,
+      "y": 150,
+      "w": 105,
+      "h": 55,
+      "name": "백초당",
+      "people": "의원 · 약사",
+      "memo": "약초를 달이고 상비약을 조제해 문하생과 인근 백성을 돌보는 의관."
+    }
+  ]
+};
+
+const clone = o => JSON.parse(JSON.stringify(o));
+const $ = id => document.getElementById(id), svg = $('map'), tip = $('tip'), badge = $('syncBadge');
+let S = loadLocal(), sel = null, edit = false, drag = null, mapRef = null, saveTimer = null, lastSent = '';
+
+function setStatus(text, cls=''){ badge.textContent = text; badge.className = cls; }
+
+function loadLocal(){
+  try{
+    const s = localStorage.getItem(KEY);
+    if(s){
+      const d = JSON.parse(s);
+      if(d && Array.isArray(d.items)) return d;
+    }
+  }catch(e){}
+  return clone(DEF);
+}
+
+function save(){
+  try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){}
+  if(!mapRef) return;
+  clearTimeout(saveTimer);
+  setStatus('저장 중...', '');
+  saveTimer = setTimeout(async()=>{
+    try{
+      const payload = clone(S);
+      lastSent = JSON.stringify(payload);
+      await set(mapRef, payload);
+      setStatus('공용 저장 연결됨', 'ok');
+    }catch(e){
+      setStatus('저장 오류 (권한 확인)', 'err');
+    }
+  }, 250);
+}
+
+const esc = s => String(s||'').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+let trees = '';
+for(let x=72; x<940; x+=34) if(x<435 || x>565) trees += `<circle cx="${x}" cy="604" r="8.5" fill="var(--mtn)" opacity=".45"/>`;
+for(let y=145; y<600; y+=40) trees += `<circle cx="945" cy="${y}" r="8" fill="var(--mtn)" opacity=".4"/>`;
+
+const SCENE = `<defs>
+<pattern id="tl" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="var(--roof)"/><path d="M0 0V6" stroke="var(--roofl)" stroke-width="1.4"/></pattern>
+<pattern id="st" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="var(--stone)"/><circle cx="3" cy="3" r="1" fill="var(--mute)" opacity=".5"/><circle cx="8" cy="8" r="1" fill="var(--mute)" opacity=".5"/></pattern>
+</defs>
+<!-- 융중·와룡강 배후의 수려한 산맥 -->
+<path d="M0 135L70 78L140 108L220 38L310 104L400 52L500 98L600 52L690 104L780 38L860 108L930 78L1000 135Z" fill="var(--mtn)" opacity=".35"/>
+<path d="M0 135L110 92L200 115L300 66L410 112L500 78L590 112L700 66L800 115L890 92L1000 135Z" fill="var(--mtn)" opacity=".5"/>
+<!-- 양양 한수(漢水) 지류 -->
+<path d="M-10 700C160 662 340 704 500 674S790 642 1010 692" fill="none" stroke="var(--water)" stroke-width="30" opacity=".6"/>
+<path d="M-10 700C160 662 340 704 500 674S790 642 1010 692" fill="none" stroke="var(--paper)" stroke-width="2" stroke-dasharray="18 24" opacity=".7"/>
+<!-- 정문 석교 -->
+<rect x="470" y="632" width="60" height="58" fill="var(--road)" stroke="var(--ink)" stroke-width="2"/><path d="M470 650H530M470 670H530" stroke="var(--ink)" opacity=".5"/>
+<!-- 팔괘·기문(奇門) 기하학 회랑 및 도로망 -->
+<polygon points="500,175 735,255 785,375 735,495 500,575 265,495 215,375 265,255" fill="none" stroke="var(--road)" stroke-width="18" opacity=".8"/>
+<path d="M500 625V235M165 375H835" stroke="var(--road)" stroke-width="24" stroke-linecap="round"/>
+<!-- 중앙 태극·팔괘 문양 바닥 장식 -->
+<circle cx="500" cy="452" r="34" fill="none" stroke="var(--mute)" stroke-width="1.5" stroke-dasharray="6 4" opacity=".55"/>
+<!-- 제갈세가 외벽 및 팔괘 각루 -->
+<rect x="40" y="130" width="920" height="490" fill="none" stroke="var(--ink)" stroke-width="8"/><rect x="40" y="130" width="920" height="490" fill="none" stroke="var(--paper)" stroke-width="2.5" stroke-dasharray="9 7"/>
+${[[40,130],[960,130],[40,620],[960,620]].map(p=>`<rect x="${p[0]-14}" y="${p[1]-14}" width="28" height="28" fill="url(#tl)" stroke="var(--ink)" stroke-width="2.5"/>`).join('')}
+<rect x="455" y="602" width="90" height="34" fill="url(#tl)" stroke="var(--ink)" stroke-width="3"/><path d="M455 602L500 619L545 602" fill="none" stroke="var(--ink)" opacity=".5"/>
+<text class="lb" x="500" y="652">와룡문</text>${trees}
+<g transform="translate(60 640)"><circle r="20" fill="var(--paper)" stroke="var(--ink)" stroke-width="2"/><path d="M0 -17L6 4L0 0L-6 4Z" fill="var(--red)"/><text class="lb" y="35" style="letter-spacing:0">北</text></g>
+<g transform="translate(925 635)"><rect x="-24" y="-24" width="48" height="48" fill="var(--red)" rx="3"/><text x="0" y="-3" text-anchor="middle" fill="#fff" font-size="17" font-weight="900" style="font-family:'Noto Serif KR',serif">諸葛</text><text x="0" y="16" text-anchor="middle" fill="#fff" font-size="11" style="font-family:'Noto Serif KR',serif">襄陽</text></g>`;
+
+function roof(i){
+  const{x,y,w,h}=i,r=Math.min(w,h)/2,a=[x+r,y+r],t=w>=h,b=t?[x+w-r,y+r]:[x+r,y+h-r];
+  const c=t?[[x,y,a],[x,y+h,a],[x+w,y,b],[x+w,y+h,b]]:[[x,y,a],[x+w,y,a],[x,y+h,b],[x+w,y+h,b]];
+  return `M${a}L${b}`+c.map(p=>`M${p[0]} ${p[1]}L${p[2]}`).join('');
+}
+
+function render(){
+  svg.innerHTML = SCENE + S.items.map(i=>{
+    const s = i.id===sel, r = Math.min(i.k==='c'?40:3, i.w/4, i.h/4);
+    let h = `<g data-id="${i.id}" class="bg${s?' sel':''}">`;
+    if(i.k==='y') h += `<rect class="b" x="${i.x}" y="${i.y}" width="${i.w}" height="${i.h}" rx="8" fill="url(#st)" stroke-dasharray="7 4"/>`;
+    else if(i.k==='c') h += `<rect class="b" x="${i.x}" y="${i.y}" width="${i.w}" height="${i.h}" rx="${r}" fill="var(--ink)" fill-opacity=".8"/>`;
+    else h += `<rect class="b" x="${i.x}" y="${i.y}" width="${i.w}" height="${i.h}" rx="${r}" fill="url(#tl)"/><path class="rf" d="${roof(i)}"/>`;
+    const v = i.w<90 && i.h>i.w*1.6;
+    h += `<foreignObject x="${i.x}" y="${i.y}" width="${i.w}" height="${i.h}" style="pointer-events:none"><div xmlns="http://www.w3.org/1999/xhtml" style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;text-align:center;overflow:hidden;color:var(--ink)"><div class="pl" style="${v?'writing-mode:vertical-rl;':''}"><div class="bn">${esc(i.name)}</div>${i.people?`<div class="bp">${esc(i.people)}</div>`:''}</div></div></foreignObject>`;
+    if(edit && s) h += `<circle class="h" cx="${i.x+i.w}" cy="${i.y+i.h}" r="9"/>`;
+    return h + '</g>';
+  }).join('');
+}
+
+function pt(e){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse())}
+const item = id => S.items.find(i=>i.id===id);
+
+svg.addEventListener('pointerdown', e=>{
+  const g = e.target.closest('[data-id]');
+  if(!g){sel=null;panel();render();return}
+  const i = item(g.dataset.id);
+  if(sel!==i.id){sel=i.id;panel()}
+  const p = pt(e);
+  if(edit) drag = {i, mode:e.target.classList.contains('h')?'r':'m', dx:p.x-i.x, dy:p.y-i.y};
+  tip.style.display = 'none';
+  render();
+  if(drag) svg.setPointerCapture(e.pointerId);
+});
+
+svg.addEventListener('pointermove', e=>{
+  if(drag){
+    const p=pt(e), i=drag.i, g=n=>Math.round(n/5)*5;
+    if(drag.mode==='m'){i.x=g(p.x-drag.dx);i.y=g(p.y-drag.dy)}
+    else{i.w=Math.max(30,g(p.x-i.x));i.h=Math.max(30,g(p.y-i.y))}
+    render();
+    return;
+  }
+  const g = e.target.closest('.bg'), i = g && item(g.dataset.id);
+  if(i && i.memo){
+    tip.innerHTML = `<b>${esc(i.name)}</b>${esc(i.memo)}`;
+    tip.style.display = 'block';
+    tip.style.left = Math.min(e.clientX+16, innerWidth-296) + 'px';
+    tip.style.top = (e.clientY+16) + 'px';
+  }else{
+    tip.style.display = 'none';
+  }
+});
+
+svg.addEventListener('pointerleave', ()=>tip.style.display='none');
+['pointerup','pointercancel'].forEach(t=>svg.addEventListener(t, ()=>{if(drag){drag=null;save()}}));
+
+function panel(){
+  const i = sel && item(sel), p = $('panel');
+  if(!i){
+    p.innerHTML = `<h2>지리지</h2><p class="hint">건물을 누르면 이름, 거주자, 설명을 적을 수 있습니다. 설명은 건물 위에 마우스를 올리면 나타납니다.</p><p class="hint">‘지도 편집’을 켜면 건물을 끌어 옮기고, 선택한 건물 모서리의 붉은 점으로 크기를 바꿀 수 있습니다.</p>`;
+    return;
+  }
+  p.innerHTML = `<h2>건물 정보</h2><label>건물 이름<input type="text" id="fN" value="${esc(i.name)}"></label><label>거주 · 이용자<input type="text" id="fP" value="${esc(i.people)}"></label><label>모양<select id="fK"><option value="h">전각(기와지붕)</option><option value="y">마당·정원</option><option value="c">동굴·석실</option></select></label><label>내부 설명 (마우스 올리면 표시)<textarea id="fM">${esc(i.memo)}</textarea></label><button class="del" id="fD">건물 삭제</button>`;
+  $('fK').value = i.k;
+  const bind = (id,k) => {const f=$(id); f.oninput=()=>{i[k]=f.value; save(); render()}};
+  bind('fN','name'); bind('fP','people'); bind('fM','memo'); bind('fK','k');
+  $('fD').onclick = ()=>{
+    if(confirm(`‘${i.name||'이름 없음'}’을(를) 삭제할까요?`)){
+      S.items = S.items.filter(x=>x!==i);
+      sel = null;
+      save();
+      panel();
+      render();
+    }
+  };
+}
+
+$('bAddB').onclick = ()=>{
+  const id = 'n' + Date.now();
+  S.items.push(B(id,'h',430,480,100,60,'새 건물','',''));
+  sel = id; edit = true; $('bEdit').classList.add('on');
+  save(); panel(); render();
+};
+
+$('bEdit').onclick = e=>{edit=!edit; e.target.classList.toggle('on',edit); render()};
+$('title').value = S.title;
+$('title').oninput = e=>{S.title=e.target.value; save()};
+
+$('bExp').onclick = ()=>{
+  try{
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:'application/json'}));
+    a.download = 'xiangyang-zhuge-map.json';
+    a.click();
+  }catch(e){}
+};
+
+$('bImp').onclick = ()=>$('file').click();
+$('file').onchange = e=>{
+  const f = e.target.files[0];
+  if(!f) return;
+  const r = new FileReader();
+  r.onload = ()=>{
+    try{
+      const d = JSON.parse(r.result);
+      if(!Array.isArray(d.items)) throw 0;
+      d.items = d.items.filter(i=>i.k!=='z');
+      S = d; sel = null;
+      $('title').value = S.title || '';
+      save(); panel(); render();
+    }catch(x){
+      alert('지도 파일을 읽을 수 없습니다. 내보내기로 만든 .json 파일인지 확인해 주세요.');
+    }
+  };
+  r.readAsText(f);
+  e.target.value = '';
+};
+
+panel();
+render();
+
+(async()=>{
+  const cleanUrl = (DB_URL||'').trim().replace(/\/+$/,'');
+  if(!cleanUrl) return;
+  try{
+    setStatus('DB 연결 중...', '');
+    const app = initializeApp({databaseURL:cleanUrl});
+    const db = getDatabase(app);
+    mapRef = ref(db, DB_PATH);
+
+    onValue(mapRef, async(snap)=>{
+      const val = snap.val();
+      if(!val || !Array.isArray(val.items)){
+        await set(mapRef, clone(S));
+        setStatus('공용 저장 연결됨', 'ok');
+        return;
+      }
+      const raw = JSON.stringify(val);
+      if(raw === lastSent){
+        setStatus('공용 저장 연결됨', 'ok');
+        return;
+      }
+      if(!drag){
+        S = val;
+        if(sel && !item(sel)) sel = null;
+        if(document.activeElement !== $('title')) $('title').value = S.title || '';
+        panel();
+        render();
+      }
+      setStatus('공용 저장 연결됨', 'ok');
+    }, ()=>{
+      setStatus('DB 연결 실패', 'err');
+    });
+  }catch(e){
+    setStatus('DB 주소 오류', 'err');
+  }
+})();
+</script></body></html>
